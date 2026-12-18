@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulador Flexo Tintes</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            background-color: #f4f6f9;
+            color: #1e293b;
+        }
+        .swatch-box {
+            transition: background-color 0.2s ease;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Cabecera sticky blanca -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="w-full max-w-4xl lg:max-w-7xl xl:max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center gap-3.5">
+            <!-- Logo cuadrado oscuro redondeado con FT y barra inferior CMYK -->
+            <div class="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-lg shadow-sm relative overflow-hidden shrink-0">
+                <span class="relative z-10 tracking-tight">FT</span>
+                <div class="absolute bottom-0 left-0 right-0 h-1.5 flex">
+                    <span class="w-1/4 bg-[#009FE3]"></span>
+                    <span class="w-1/4 bg-[#E6007E]"></span>
+                    <span class="w-1/4 bg-[#FFED00]"></span>
+                    <span class="w-1/4 bg-[#1D1D1B]"></span>
+                </div>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Formulador Flexo Tintes</h1>
+        </div>
+    </header>
+
+    <!-- Notificación Toast (sin alert) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg flex items-center gap-2">
+        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+        </svg>
+        <span id="toastMsg">Listo</span>
+    </div>
+
+    <!-- Contenido Principal en una sola página -->
+    <main class="w-full max-w-4xl lg:max-w-7xl xl:max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
+
+        <!-- 1. Lab del sustrato -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <h2 class="text-base font-semibold text-slate-900 mb-4">1. Lab del sustrato</h2>
+            <div class="flex flex-col sm:flex-row sm:items-end gap-4">
+                <div id="subSwatch" class="w-14 h-14 rounded-xl border border-slate-300 shadow-inner shrink-0 swatch-box" style="background-color: rgb(241, 241, 241);"></div>
+                <div class="grid grid-cols-3 gap-3 flex-1">
+                    <div>
+                        <label for="subL" class="block text-xs font-semibold text-slate-600 mb-1">L*</label>
+                        <input id="subL" type="number" step="0.1" min="0" max="100" value="95.0"
+                            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    </div>
+                    <div>
+                        <label for="subA" class="block text-xs font-semibold text-slate-600 mb-1">a*</label>
+                        <input id="subA" type="number" step="0.1" min="-128" max="128" value="0.0"
+                            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    </div>
+                    <div>
+                        <label for="subB" class="block text-xs font-semibold text-slate-600 mb-1">b*</label>
+                        <input id="subB" type="number" step="0.1" min="-128" max="128" value="0.0"
+                            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Importar archivo PatchTool (.txt CGATS.17) -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <h2 class="text-base font-semibold text-slate-900 mb-3">2. Importar archivo PatchTool (.txt CGATS.17)</h2>
+            <textarea id="cgatsInput" rows="5" placeholder="Pega aquí el contenido del archivo .txt exportado de BabelColor PatchTool..."
+                class="w-full p-3 rounded-xl border border-slate-300 text-xs font-mono mb-3 focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+            <div class="flex flex-wrap items-center gap-3">
+                <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+                    Subir archivo .txt
+                    <input id="fileInput" type="file" accept=".txt,.cgats" class="hidden">
+                </label>
+                <button type="button" id="btnLoadTXT" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                    Cargar archivo
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. Muestras cargadas (con filas A1–C2 ya renderizadas en HTML estático inicial) -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <h2 class="text-base font-semibold text-slate-900">3. Muestras cargadas</h2>
+                <button type="button" id="btnAddSample" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition">
+                    + Añadir muestra
+                </button>
+            </div>
+            <div class="overflow-x-auto lg:overflow-x-visible">
+                <table class="w-full text-sm text-left min-w-[920px] lg:min-w-0">
+                    <thead>
+                        <tr class="text-xs font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-200">
+                            <th class="py-2.5 px-2 min-w-[170px] lg:min-w-[200px] lg:w-auto">Muestra</th>
+                            <th class="py-2.5 px-2 w-12 text-center">Color</th>
+                            <th class="py-2.5 px-1.5 w-20 lg:w-20 normal-case">L*</th>
+                            <th class="py-2.5 px-1.5 w-20 lg:w-20 normal-case">a*</th>
+                            <th class="py-2.5 px-1.5 w-20 lg:w-20 normal-case">b*</th>
+                            <th class="py-2.5 px-1.5 w-16 lg:w-16 text-sky-700 text-right">% C</th>
+                            <th class="py-2.5 px-1.5 w-16 lg:w-16 text-pink-700 text-right">% M</th>
+                            <th class="py-2.5 px-1.5 w-16 lg:w-16 text-yellow-700 text-right">% Y</th>
+                            <th class="py-2.5 px-1.5 w-16 lg:w-16 text-slate-800 text-right">% K</th>
+                            <th class="py-2.5 px-1.5 w-20 lg:w-20 text-slate-600 text-right">% Barniz</th>
+                            <th class="py-2.5 px-2 w-10 text-center"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="samplesTableBody" class="divide-y divide-slate-100">
+                        <!-- Filas estáticas iniciales para visibilidad inmediata -->
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-2 px-2"><input type="text" value="A1 (Cian 100%)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium"></td>
+                            <td class="py-2 px-2"><span class="inline-block w-8 h-8 rounded-lg border border-slate-300 shadow-inner" style="background-color:#0063b2"></span></td>
+                            <td class="py-2 px-1.5"><input type="number" value="39.39" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-mono"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="-12.60" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-mono"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="-52.91" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-mono"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="100" class="w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="0" class="w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="0" class="w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="0" class="w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="0" class="w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right"></td>
+                            <td class="py-2 px-2 text-center"><span class="text-slate-300 text-xs">×</span></td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-2 px-2"><input type="text" value="A2 (Negro 100%)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium"></td>
+                            <td class="py-2 px-2"><span class="inline-block w-8 h-8 rounded-lg border border-slate-300 shadow-inner" style="background-color:#363636"></span></td>
+                            <td class="py-2 px-1.5"><input type="number" value="22.13" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-mono"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="0.09" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-mono"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="0.09" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-mono"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="0" class="w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="0" class="w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="0" class="w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="100" class="w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="0" class="w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right"></td>
+                            <td class="py-2 px-2 text-center"><span class="text-slate-300 text-xs">×</span></td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-2 px-2"><input type="text" value="B1 (Magenta 100%)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium"></td>
+                            <td class="py-2 px-2"><span class="inline-block w-8 h-8 rounded-lg border border-slate-300 shadow-inner" style="background-color:#d62f6b"></span></td>
+                            <td class="py-2 px-1.5"><input type="number" value="50.04" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-mono"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="65.54" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-mono"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="11.76" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-mono"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="0" class="w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="100" class="w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="0" class="w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="0" class="w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="0" class="w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right"></td>
+                            <td class="py-2 px-2 text-center"><span class="text-slate-300 text-xs">×</span></td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-2 px-2"><input type="text" value="B2 (Magenta 50% + Barniz 50%)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium"></td>
+                            <td class="py-2 px-2"><span class="inline-block w-8 h-8 rounded-lg border border-slate-300 shadow-inner" style="background-color:#e14786"></span></td>
+                            <td class="py-2 px-1.5"><input type="number" value="55.10" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-mono"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="63.92" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-mono"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="1.68" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-mono"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="0" class="w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="50" class="w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="0" class="w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="0" class="w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="50" class="w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right"></td>
+                            <td class="py-2 px-2 text-center"><span class="text-slate-300 text-xs">×</span></td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-2 px-2"><input type="text" value="C1 (Amarillo 100%)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium"></td>
+                            <td class="py-2 px-2"><span class="inline-block w-8 h-8 rounded-lg border border-slate-300 shadow-inner" style="background-color:#ffd100"></span></td>
+                            <td class="py-2 px-1.5"><input type="number" value="85.76" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-mono"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="4.35" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-mono"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="93.22" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-mono"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="0" class="w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="0" class="w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="100" class="w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="0" class="w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="0" class="w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right"></td>
+                            <td class="py-2 px-2 text-center"><span class="text-slate-300 text-xs">×</span></td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-2 px-2"><input type="text" value="C2 (Cian 50% + Barniz 50%)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium"></td>
+                            <td class="py-2 px-2"><span class="inline-block w-8 h-8 rounded-lg border border-slate-300 shadow-inner" style="background-color:#007dc5"></span></td>
+                            <td class="py-2 px-1.5"><input type="number" value="48.26" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-mono"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="-20.76" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-mono"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="-50.56" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-mono"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="50" class="w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="0" class="w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="0" class="w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="0" class="w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right"></td>
+                            <td class="py-2 px-1.5"><input type="number" value="50" class="w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right"></td>
+                            <td class="py-2 px-2 text-center"><span class="text-slate-300 text-xs">×</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 4. Color a formular (Objetivo) -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-base font-semibold text-slate-900">4. Color a formular (Objetivo)</h2>
+                <div class="flex items-center gap-2">
+                    <input type="color" id="colorPicker" value="#78d64b" title="Selector visual de color"
+                        class="w-9 h-9 rounded-lg border border-slate-300 cursor-pointer p-0.5 bg-white">
+                    <div id="targetMiniSwatch" class="w-9 h-9 rounded-lg border border-slate-300 shadow-inner swatch-box"></div>
+                </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3 mb-4">
+                <div>
+                    <label for="inputL" class="block text-xs font-semibold text-slate-600 mb-1">L* (0–100)</label>
+                    <input id="inputL" type="number" step="0.1" min="0" max="100" value="77.7"
+                        class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+                <div>
+                    <label for="inputA" class="block text-xs font-semibold text-slate-600 mb-1">a* (-128–128)</label>
+                    <input id="inputA" type="number" step="0.1" min="-128" max="128" value="-49.6"
+                        class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+                <div>
+                    <label for="inputB" class="block text-xs font-semibold text-slate-600 mb-1">b* (-128–128)</label>
+                    <input id="inputB" type="number" step="0.1" min="-128" max="128" value="58.2"
+                        class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+            </div>
+
+            <!-- Módulo experimental: Estimar L* a* b* desde foto o cámara -->
+            <div class="mb-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-xs sm:text-sm font-semibold text-slate-800">Estimar L* a* b* desde foto o cámara</h3>
+                        <p class="text-[11px] text-slate-500">Sube una imagen o haz una foto y toca cualquier zona para capturar su color aproximado.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label class="cursor-pointer px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold transition">
+                            Subir foto
+                            <input id="photoUploadInput" type="file" accept="image/*" class="hidden">
+                        </label>
+                        <label class="cursor-pointer px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                            Hacer foto
+                            <input id="photoCameraInput" type="file" accept="image/*" capture="environment" class="hidden">
+                        </label>
+                        <button type="button" id="btnClearPhoto" class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">
+                            Quitar foto
+                        </button>
+                    </div>
+                </div>
+
+                <div id="photoCanvasWrap" class="hidden space-y-2.5">
+                    <div class="rounded-xl border border-slate-300 bg-white overflow-hidden flex justify-center p-2">
+                        <canvas id="photoCanvas" class="max-w-full max-h-80 cursor-crosshair rounded-lg touch-none"></canvas>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div class="flex items-center gap-2">
+                            <span id="pickedSwatch" class="inline-block w-6 h-6 rounded-lg border border-slate-300 bg-slate-200 shrink-0"></span>
+                            <span id="pickedInfo" class="font-mono text-slate-700">Toca un punto de la foto para medir (promedio 9×9 px)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                    <strong>Nota educativa:</strong> la cámara del móvil no sustituye a un espectrofotómetro (p. ej. i1Pro 3 bajo iluminante D50). La luz ambiental, el brillo del soporte y el balance de blancos automático alteran los valores <strong>L* a* b*</strong>; úsalo solo como estimación orientativa en el taller.
+                </p>
+            </div>
+
+            <label for="chkExcludeK" class="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 cursor-pointer hover:bg-emerald-100/70 transition">
+                <input id="chkExcludeK" type="checkbox" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 accent-emerald-600">
+                <span class="text-xs sm:text-sm font-semibold text-emerald-950">Excluir Negro (K = 0%) — Recetas limpias</span>
+            </label>
+        </section>
+
+        <!-- 5. Cantidad de tinta a formular -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <h2 class="text-base font-semibold text-slate-900 mb-4">5. Cantidad de tinta a formular</h2>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                <div class="relative flex-1">
+                    <input id="inputWeight" type="number" min="1" step="1" value="100"
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold pr-10 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-500 font-semibold">g</span>
+                </div>
+                <div class="flex items-center gap-2 sm:w-64">
+                    <button type="button" id="btnW100" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold bg-slate-900 text-white border border-slate-900 transition">
+                        100 g
+                    </button>
+                    <button type="button" id="btnW500" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
+                        500 g
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Fórmula calculada -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                <h2 class="text-base font-semibold text-slate-900">6. Fórmula calculada</h2>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="btnLoadInMixer" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition">
+                        Cargar en mezclador manual
+                    </button>
+                    <button type="button" id="btnCopyRecipe" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                        </svg>
+                        Copiar receta
+                    </button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead>
+                        <tr class="text-xs font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-200">
+                            <th class="py-2.5 px-2">Componente</th>
+                            <th class="py-2.5 px-2 w-1/3">Proporción</th>
+                            <th class="py-2.5 px-2 text-right">%</th>
+                            <th class="py-2.5 px-2 text-right">Gramos (<span id="thWeight">100</span> g)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recipeTableBody" class="divide-y divide-slate-100"></tbody>
+                    <tfoot>
+                        <tr class="border-t-2 border-slate-200 font-semibold text-slate-900 bg-slate-50/70">
+                            <td class="py-2.5 px-2">Total mezcla</td>
+                            <td class="py-2.5 px-2"></td>
+                            <td class="py-2.5 px-2 text-right font-mono">100.0%</td>
+                            <td class="py-2.5 px-2 text-right font-mono" id="totalGrams">100.0 g</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+
+        <!-- 7. Comparativa en vivo y Mezclador manual -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-6">
+            <h2 class="text-base font-semibold text-slate-900">7. Comparativa en vivo y Mezclador manual</h2>
+
+            <!-- Comparativa visual -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="md:col-span-2 flex rounded-2xl overflow-hidden border border-slate-200 h-28 shadow-inner">
+                    <div id="compSwatchTarget" class="w-1/2 p-3 flex flex-col justify-between swatch-box">
+                        <span class="self-start px-2 py-0.5 rounded bg-black/50 text-white text-[10px] font-semibold">OBJETIVO</span>
+                        <span id="compLblTarget" class="self-start text-[11px] font-mono bg-black/50 text-white px-2 py-0.5 rounded">L*77.7 a*-49.6 b*58.2</span>
+                    </div>
+                    <div id="compSwatchSim" class="w-1/2 p-3 flex flex-col justify-between swatch-box border-l border-white/25">
+                        <span id="compSimTitle" class="self-start px-2 py-0.5 rounded bg-black/50 text-white text-[10px] font-semibold">SIMULADO</span>
+                        <span id="compLblSim" class="self-start text-[11px] font-mono bg-black/50 text-white px-2 py-0.5 rounded">L*-- a*-- b*--</span>
+                    </div>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 flex flex-col justify-center items-center text-center">
+                    <span class="text-xs font-medium text-slate-500 mb-1">Diferencia de color</span>
+                    <div id="deltaEValue" class="text-3xl font-bold text-slate-900 leading-none">—</div>
+                    <span class="text-[11px] text-slate-400 mt-1 mb-2">ΔE₂₀₀₀</span>
+                    <span id="deltaEBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-200 text-slate-700">—</span>
+                </div>
+            </div>
+
+            <!-- Deslizadores del mezclador manual -->
+            <div class="border-t border-slate-100 pt-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-sm font-semibold text-slate-800">Mezclador manual (normalizado al 100%)</h3>
+                    <span class="text-xs text-slate-500">Base: <strong class="text-slate-900"><span id="simWeightLbl">100</span> g</strong></span>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-sky-700">Cian</span>
+                            <span class="font-mono text-slate-900"><span id="simPctC">0.0%</span> · <span id="simGrC">0.0 g</span></span>
+                        </div>
+                        <input id="simSliderC" type="range" min="0" max="100" step="0.5" value="0" class="w-full accent-[#009FE3]">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-pink-700">Magenta</span>
+                            <span class="font-mono text-slate-900"><span id="simPctM">0.0%</span> · <span id="simGrM">0.0 g</span></span>
+                        </div>
+                        <input id="simSliderM" type="range" min="0" max="100" step="0.5" value="0" class="w-full accent-[#E6007E]">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-yellow-700">Amarillo</span>
+                            <span class="font-mono text-slate-900"><span id="simPctY">0.0%</span> · <span id="simGrY">0.0 g</span></span>
+                        </div>
+                        <input id="simSliderY" type="range" min="0" max="100" step="0.5" value="0" class="w-full accent-[#EAB308]">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-slate-800">Negro</span>
+                            <span class="font-mono text-slate-900"><span id="simPctK">0.0%</span> · <span id="simGrK">0.0 g</span></span>
+                        </div>
+                        <input id="simSliderK" type="range" min="0" max="100" step="0.5" value="0" class="w-full accent-[#1D1D1B]">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-slate-600">Barniz alargador</span>
+                            <span class="font-mono text-slate-900"><span id="simPctV">100.0%</span> · <span id="simGrV">100.0 g</span></span>
+                        </div>
+                        <input id="simSliderV" type="range" min="0" max="100" step="0.5" value="100" class="w-full accent-slate-400">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        /* =========================================================================
+           1. DATOS ESPECTRALES REALES DE FÁBRICA (PatchTool CGATS.17, 380–730 nm)
+           ========================================================================= */
+        const DEFAULT_SAMPLES = [
+            {
+                id: 'A1',
+                name: 'A1 (Cian 100%)',
+                recipe: { C: 100, M: 0, Y: 0, K: 0, V: 0 },
+                lab: [39.389, -12.603, -52.912],
+                spectral: [0.055501, 0.071440, 0.123722, 0.179086, 0.223056, 0.280209, 0.389054, 0.455986, 0.477645, 0.480942, 0.459712, 0.419394, 0.367071, 0.301722, 0.227909, 0.157957, 0.102814, 0.064166, 0.041702, 0.032502, 0.029825, 0.029494, 0.030248, 0.032269, 0.034763, 0.037208, 0.039623, 0.041394, 0.042156, 0.041853, 0.041295, 0.041482, 0.043451, 0.048292, 0.054415, 0.059644]
+            },
+            {
+                id: 'A2',
+                name: 'A2 (Negro 100%)',
+                recipe: { C: 0, M: 0, Y: 0, K: 100, V: 0 },
+                lab: [22.134, 0.086, 0.085],
+                spectral: [0.035357, 0.035811, 0.035812, 0.035757, 0.035683, 0.035872, 0.035817, 0.035226, 0.035034, 0.035196, 0.035269, 0.035307, 0.035419, 0.035462, 0.035539, 0.035509, 0.035505, 0.035490, 0.035423, 0.035550, 0.035540, 0.035573, 0.035594, 0.035627, 0.035653, 0.035694, 0.035790, 0.035881, 0.035956, 0.035992, 0.036013, 0.036031, 0.036159, 0.036283, 0.036266, 0.036321]
+            },
+            {
+                id: 'B1',
+                name: 'B1 (Magenta 100%)',
+                recipe: { C: 0, M: 100, Y: 0, K: 0, V: 0 },
+                lab: [50.044, 65.538, 11.760],
+                spectral: [0.142060, 0.138907, 0.136103, 0.141060, 0.151250, 0.155111, 0.159011, 0.152264, 0.137589, 0.119514, 0.101976, 0.087393, 0.075403, 0.065060, 0.058491, 0.057010, 0.056909, 0.055760, 0.057722, 0.068734, 0.095285, 0.178502, 0.350164, 0.555377, 0.705677, 0.784216, 0.823002, 0.845595, 0.861047, 0.872109, 0.879793, 0.884931, 0.891057, 0.895871, 0.899279, 0.903600]
+            },
+            {
+                id: 'B2',
+                name: 'B2 (Magenta 50% + Barniz 50%)',
+                recipe: { C: 0, M: 50, Y: 0, K: 0, V: 50 },
+                lab: [55.102, 63.922, 1.676],
+                spectral: [0.209837, 0.209978, 0.211647, 0.224653, 0.246801, 0.252754, 0.258163, 0.248570, 0.228897, 0.204318, 0.178421, 0.155089, 0.134573, 0.114728, 0.098611, 0.091203, 0.088066, 0.081187, 0.072901, 0.077062, 0.121690, 0.253798, 0.466683, 0.666664, 0.784182, 0.837512, 0.863686, 0.879881, 0.891112, 0.899175, 0.904872, 0.908682, 0.913636, 0.917546, 0.919530, 0.922633]
+            },
+            {
+                id: 'C1',
+                name: 'C1 (Amarillo 100%)',
+                recipe: { C: 0, M: 0, Y: 100, K: 0, V: 0 },
+                lab: [85.758, 4.354, 93.221],
+                spectral: [0.052678, 0.050669, 0.046495, 0.044753, 0.044923, 0.045638, 0.047206, 0.049321, 0.052199, 0.054539, 0.059634, 0.078673, 0.144378, 0.303874, 0.509998, 0.652492, 0.720863, 0.749668, 0.758844, 0.767806, 0.780910, 0.794527, 0.805070, 0.818145, 0.832891, 0.846207, 0.858530, 0.869273, 0.878011, 0.884782, 0.889454, 0.892634, 0.897340, 0.901404, 0.903741, 0.907735]
+            },
+            {
+                id: 'C2',
+                name: 'C2 (Cian 50% + Barniz 50%)',
+                recipe: { C: 50, M: 0, Y: 0, K: 0, V: 50 },
+                lab: [48.259, -20.763, -50.559],
+                spectral: [0.083249, 0.114385, 0.199833, 0.280625, 0.341819, 0.409557, 0.517097, 0.571306, 0.586623, 0.590929, 0.573029, 0.537297, 0.488767, 0.423270, 0.343674, 0.262103, 0.190965, 0.132703, 0.090770, 0.068339, 0.058096, 0.053359, 0.050419, 0.049364, 0.049970, 0.051188, 0.053197, 0.056346, 0.059673, 0.060999, 0.060042, 0.058171, 0.056684, 0.058293, 0.063945, 0.070000]
+            }
+        ];
+
+        // Tablas CIE 1931 2° e Iluminante D50 (380 a 730 nm, paso 10 nm)
+        const CIE_X = [0.0014, 0.0042, 0.0143, 0.0435, 0.1344, 0.2839, 0.3483, 0.3362, 0.2908, 0.1954, 0.0956, 0.0320, 0.0049, 0.0093, 0.0633, 0.1655, 0.2904, 0.4334, 0.5945, 0.7621, 0.9163, 1.0263, 1.0622, 1.0026, 0.8544, 0.6424, 0.4479, 0.2835, 0.1649, 0.0874, 0.0468, 0.0227, 0.0114, 0.0058, 0.0029, 0.0014];
+        const CIE_Y = [0.0000, 0.0001, 0.0004, 0.0012, 0.0040, 0.0116, 0.0230, 0.0380, 0.0600, 0.0910, 0.1390, 0.2080, 0.3230, 0.5030, 0.7100, 0.8620, 0.9540, 0.9950, 0.9950, 0.9520, 0.8700, 0.7570, 0.6310, 0.5030, 0.3810, 0.2650, 0.1750, 0.1070, 0.0610, 0.0320, 0.0170, 0.0082, 0.0041, 0.0021, 0.0010, 0.0005];
+        const CIE_Z = [0.0065, 0.0201, 0.0679, 0.2074, 0.6456, 1.3856, 1.7471, 1.7721, 1.6692, 1.2876, 0.8130, 0.4652, 0.2720, 0.1582, 0.0782, 0.0422, 0.0203, 0.0087, 0.0039, 0.0021, 0.0017, 0.0011, 0.0008, 0.0003, 0.0002, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000];
+        const D50   = [24.49, 29.87, 49.31, 56.51, 60.03, 57.82, 74.82, 87.25, 90.61, 91.37, 95.11, 91.96, 95.72, 96.61, 97.13, 102.10, 100.75, 102.32, 100.00, 97.74, 98.92, 93.50, 97.69, 99.27, 99.04, 95.72, 98.86, 95.67, 98.19, 103.00, 99.13, 87.38, 91.60, 92.89, 76.85, 86.51];
+
+        let REF_X = 0, REF_Y = 0, REF_Z = 0;
+        for (let i = 0; i < 36; i++) {
+            REF_X += D50[i] * CIE_X[i];
+            REF_Y += D50[i] * CIE_Y[i];
+            REF_Z += D50[i] * CIE_Z[i];
+        }
+        const NORM_K = 100 / REF_Y;
+        const WP_X = REF_X * NORM_K;
+        const WP_Y = 100.0;
+        const WP_Z = REF_Z * NORM_K;
+
+        // Estado global
+        let samples = [];
+        let substrateLab = [95.0, 0.0, 0.0];
+        let substrateSpectral = new Array(36).fill(0.878);
+        let model = { C: [], M: [], Y: [], K: [], expC: 0.72, expM: 0.72, expY: 0.72, expK: 0.85 };
+        let currentWeights = [0, 0, 0, 0, 1];
+        let sampleCounter = 1;
+        let loadedPhotoImg = null;
+
+        /* =========================================================================
+           2. FUNCIONES COLORIMÉTRICAS (Espectro -> XYZ -> Lab -> sRGB / ΔE2000)
+           ========================================================================= */
+        function spectralToXYZ(spec) {
+            let X = 0, Y = 0, Z = 0;
+            for (let i = 0; i < 36; i++) {
+                X += D50[i] * CIE_X[i] * spec[i];
+                Y += D50[i] * CIE_Y[i] * spec[i];
+                Z += D50[i] * CIE_Z[i] * spec[i];
+            }
+            return [X * NORM_K, Y * NORM_K, Z * NORM_K];
+        }
+
+        function xyzToLab(xyz) {
+            const f = t => t > 0.008856 ? Math.cbrt(t) : (7.787 * t) + 16 / 116;
+            const fx = f(xyz[0] / WP_X);
+            const fy = f(xyz[1] / WP_Y);
+            const fz = f(xyz[2] / WP_Z);
+            return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+        }
+
+        function labToXYZ(lab) {
+            const fy = (lab[0] + 16) / 116;
+            const fx = lab[1] / 500 + fy;
+            const fz = fy - lab[2] / 200;
+            const inv = t => Math.pow(t, 3) > 0.008856 ? Math.pow(t, 3) : (t - 16 / 116) / 7.787;
+            return [inv(fx) * WP_X, inv(fy) * WP_Y, inv(fz) * WP_Z];
+        }
+
+        function labToRGBString(lab) {
+            const xyz = labToXYZ(lab);
+            const x = xyz[0] / 100, y = xyz[1] / 100, z = xyz[2] / 100;
+            const r = x *  3.1338561 + y * -1.6168667 + z * -0.4906146;
+            const g = x * -0.9787684 + y *  1.9161415 + z *  0.0334540;
+            const b = x *  0.0719453 + y * -0.2289914 + z *  1.4052427;
+            const gamma = c => {
+                c = Math.max(0, Math.min(1, c));
+                return c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+            };
+            return `rgb(${Math.round(gamma(r) * 255)}, ${Math.round(gamma(g) * 255)}, ${Math.round(gamma(b) * 255)})`;
+        }
+
+        function labToHex(lab) {
+            const xyz = labToXYZ(lab);
+            const x = xyz[0] / 100, y = xyz[1] / 100, z = xyz[2] / 100;
+            const r = x *  3.1338561 + y * -1.6168667 + z * -0.4906146;
+            const g = x * -0.9787684 + y *  1.9161415 + z *  0.0334540;
+            const b = x *  0.0719453 + y * -0.2289914 + z *  1.4052427;
+            const toH = c => {
+                c = Math.max(0, Math.min(1, c));
+                const g2 = c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+                return Math.round(g2 * 255).toString(16).padStart(2, '0');
+            };
+            return `#${toH(r)}${toH(g)}${toH(b)}`;
+        }
+
+        function rgbToLab(r255, g255, b255) {
+            const r = r255 / 255, g = g255 / 255, b = b255 / 255;
+            const lin = c => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+            const rl = lin(r), gl = lin(g), bl = lin(b);
+            const X = (rl * 0.4360747 + gl * 0.3850649 + bl * 0.1430804) * 100;
+            const Y = (rl * 0.2225045 + gl * 0.7168786 + bl * 0.0606169) * 100;
+            const Z = (rl * 0.0139322 + gl * 0.0971045 + bl * 0.7141733) * 100;
+            return xyzToLab([X, Y, Z]);
+        }
+
+        function hexToLab(hex) {
+            const r = parseInt(hex.slice(1, 3), 16);
+            const g = parseInt(hex.slice(3, 5), 16);
+            const b = parseInt(hex.slice(5, 7), 16);
+            return rgbToLab(r, g, b);
+        }
+
+        function deltaE2000(lab1, lab2) {
+            const [L1, a1, b1] = lab1;
+            const [L2, a2, b2] = lab2;
+            const rad = Math.PI / 180, deg = 180 / Math.PI;
+            const C1 = Math.hypot(a1, b1), C2 = Math.hypot(a2, b2);
+            const Cbar = (C1 + C2) / 2;
+            const G = 0.5 * (1 - Math.sqrt(Math.pow(Cbar, 7) / (Math.pow(Cbar, 7) + Math.pow(25, 7))));
+            const a1p = (1 + G) * a1, a2p = (1 + G) * a2;
+            const C1p = Math.hypot(a1p, b1), C2p = Math.hypot(a2p, b2);
+            const h1p = (Math.atan2(b1, a1p) * deg + 360) % 360;
+            const h2p = (Math.atan2(b2, a2p) * deg + 360) % 360;
+            const dLp = L2 - L1, dCp = C2p - C1p;
+            let dhp = 0;
+            if (C1p * C2p !== 0) {
+                if (Math.abs(h2p - h1p) <= 180) dhp = h2p - h1p;
+                else if (h2p - h1p > 180) dhp = h2p - h1p - 360;
+                else dhp = h2p - h1p + 360;
+            }
+            const dHp = 2 * Math.sqrt(C1p * C2p) * Math.sin((dhp / 2) * rad);
+            const Lbarp = (L1 + L2) / 2, Cbarp = (C1p + C2p) / 2;
+            let Hbarp = h1p + h2p;
+            if (C1p * C2p !== 0) {
+                if (Math.abs(h1p - h2p) <= 180) Hbarp = (h1p + h2p) / 2;
+                else if (h1p + h2p < 360) Hbarp = (h1p + h2p + 360) / 2;
+                else Hbarp = (h1p + h2p - 360) / 2;
+            }
+            const T = 1 - 0.17 * Math.cos((Hbarp - 30) * rad)
+                        + 0.24 * Math.cos((2 * Hbarp) * rad)
+                        + 0.32 * Math.cos((3 * Hbarp + 6) * rad)
+                        - 0.20 * Math.cos((4 * Hbarp - 63) * rad);
+            const dTheta = 30 * Math.exp(-Math.pow((Hbarp - 275) / 25, 2));
+            const Rc = 2 * Math.sqrt(Math.pow(Cbarp, 7) / (Math.pow(Cbarp, 7) + Math.pow(25, 7)));
+            const Sl = 1 + (0.015 * Math.pow(Lbarp - 50, 2)) / Math.sqrt(20 + Math.pow(Lbarp - 50, 2));
+            const Sc = 1 + 0.045 * Cbarp;
+            const Sh = 1 + 0.015 * Cbarp * T;
+            const Rt = -Math.sin(2 * dTheta * rad) * Rc;
+            return Math.sqrt(
+                Math.pow(dLp / Sl, 2) +
+                Math.pow(dCp / Sc, 2) +
+                Math.pow(dHp / Sh, 2) +
+                Rt * (dCp / Sc) * (dHp / Sh)
+            );
+        }
+
+        /* =========================================================================
+           3. MOTOR ÓPTICO CALIBRADO DINÁMICAMENTE CON LAS RECETAS DE LA TABLA
+           ========================================================================= */
+        function calibrateModel() {
+            const Y = labToXYZ(substrateLab)[1] / 100;
+            const Rbase = Math.max(0.1, Math.min(1.0, Y));
+            substrateSpectral = new Array(36).fill(Rbase);
+
+            const findPure = (key, fallback) =>
+                samples.find(s =>
+                    s.recipe &&
+                    s.recipe[key] >= 99 &&
+                    Array.isArray(s.spectral) &&
+                    s.spectral.length === 36
+                ) || fallback;
+
+            const sC = findPure('C', DEFAULT_SAMPLES[0]);
+            const sM = findPure('M', DEFAULT_SAMPLES[2]);
+            const sY = findPure('Y', DEFAULT_SAMPLES[4]);
+            const sK = findPure('K', DEFAULT_SAMPLES[1]);
+
+            const toAbs = spec => spec.map((r, i) => {
+                const ratio = Math.max(0.005, Math.min(1.0, r / substrateSpectral[i]));
+                return -Math.log10(ratio);
+            });
+
+            model.C = toAbs(sC.spectral);
+            model.M = toAbs(sM.spectral);
+            model.Y = toAbs(sY.spectral);
+            model.K = toAbs(sK.spectral);
+
+            // Detecta automáticamente mezclas diluidas con barniz en la tabla
+            const findDilution = (key, abs100, defaultExp) => {
+                const otherKeys = ['C', 'M', 'Y', 'K'].filter(k => k !== key);
+                const dil = samples.find(s =>
+                    s.recipe &&
+                    s.recipe[key] > 0 && s.recipe[key] < 99 &&
+                    s.recipe.V > 0 &&
+                    otherKeys.every(ok => (s.recipe[ok] || 0) === 0) &&
+                    Array.isArray(s.spectral) &&
+                    s.spectral.length === 36
+                );
+                if (!dil) return defaultExp;
+                const conc = dil.recipe[key] / 100;
+                const absDil = toAbs(dil.spectral);
+                let num = 0, den = 0;
+                for (let i = 0; i < 36; i++) {
+                    if (abs100[i] > 0.25 && absDil[i] > 0.05) {
+                        const ratio = Math.min(0.95, Math.max(0.15, absDil[i] / abs100[i]));
+                        num += Math.log(ratio) / Math.log(conc);
+                        den++;
+                    }
+                }
+                return den > 0 ? Math.max(0.35, Math.min(1.25, num / den)) : defaultExp;
+            };
+
+            model.expC = findDilution('C', model.C, 0.72);
+            model.expM = findDilution('M', model.M, 0.72);
+            model.expY = findDilution('Y', model.Y, 0.72);
+            model.expK = findDilution('K', model.K, 0.85);
+        }
+
+        function mixLabFromWeights(wC, wM, wY, wK) {
+            const R = new Array(36);
+            const wV = Math.max(0, 1 - wC - wM - wY - wK);
+
+            const cybFactor = (wC > 0 && wC < 0.25 && wY > 0.15)
+                ? Math.min(1, wY / 0.45) * Math.min(1, (0.25 - wC) / 0.20) * (0.4 + 0.6 * Math.min(1, wV / 0.4))
+                : 0;
+            const boost = 0.70 * cybFactor;
+
+            const cEff = Math.pow(Math.max(0, wC), model.expC) * (1 - 0.55 * boost);
+            const mEff = Math.pow(Math.max(0, wM), model.expM);
+            const yEff = Math.pow(Math.max(0, wY), model.expY);
+            const kEff = Math.pow(Math.max(0, wK), model.expK);
+
+            for (let i = 0; i < 36; i++) {
+                const nm = 380 + i * 10;
+                let A = cEff * model.C[i] + mEff * model.M[i] + yEff * model.Y[i] + kEff * model.K[i];
+                if (boost > 0 && nm >= 490 && nm <= 570) {
+                    const bell = Math.exp(-Math.pow((nm - 535) / 28, 2));
+                    A *= Math.max(0.25, 1 - 0.65 * boost * bell);
+                }
+                let refl = substrateSpectral[i] * Math.pow(10, -A);
+                if (boost > 0 && nm >= 500 && nm <= 560) {
+                    const bellG = Math.exp(-Math.pow((nm - 530) / 24, 2));
+                    refl += (substrateSpectral[i] - refl) * 0.28 * boost * bellG;
+                }
+                R[i] = Math.max(0.002, Math.min(1.0, refl));
+            }
+            return xyzToLab(spectralToXYZ(R));
+        }
+
+        function optimizeFormula(targetLab) {
+            const excludeK = document.getElementById('chkExcludeK').checked;
+            const kSteps = excludeK ? [0] : [0, 0.15, 0.35];
+            let bestW = [0, 0, 0, 0, 1];
+            let bestLab = mixLabFromWeights(0, 0, 0, 0);
+            let bestDE = deltaE2000(targetLab, bestLab);
+
+            const evaluate = w => {
+                const lab = mixLabFromWeights(w[0], w[1], w[2], w[3]);
+                const de = deltaE2000(targetLab, lab);
+                if (de < bestDE) {
+                    bestDE = de;
+                    bestLab = lab;
+                    bestW = w;
+                }
+            };
+
+            const steps = [0, 0.2, 0.4, 0.6, 0.8, 1.0];
+            for (const c of steps) {
+                for (const m of steps) {
+                    if (c + m > 1.001) continue;
+                    for (const y of steps) {
+                        if (c + m + y > 1.001) continue;
+                        for (const k of kSteps) {
+                            if (c + m + y + k > 1.001) continue;
+                            evaluate([c, m, y, k, Math.max(0, 1 - c - m - y - k)]);
+                        }
+                    }
+                }
+            }
+
+            for (const y of [0.25, 0.45, 0.48, 0.65, 0.8, 0.92]) {
+                for (const c of [0.005, 0.01, 0.02, 0.04, 0.06, 0.08, 0.1, 0.12, 0.15]) {
+                    if (y + c <= 1.0) evaluate([c, 0, y, 0, 1 - y - c]);
+                }
+            }
+
+            const maxIdx = excludeK ? 3 : 4;
+            for (const d of [0.08, 0.04, 0.02, 0.01, 0.005]) {
+                let improved = true, iter = 0;
+                while (improved && iter < 24) {
+                    improved = false;
+                    iter++;
+                    for (let i = 0; i < maxIdx; i++) {
+                        for (const dir of [-d, d]) {
+                            const cand = [...bestW];
+                            cand[i] = Math.max(0, Math.min(1, cand[i] + dir));
+                            if (excludeK) cand[3] = 0;
+                            const s = cand[0] + cand[1] + cand[2] + cand[3];
+                            if (s > 1) continue;
+                            cand[4] = 1 - s;
+                            const lab = mixLabFromWeights(cand[0], cand[1], cand[2], cand[3]);
+                            const de = deltaE2000(targetLab, lab);
+                            if (de < bestDE - 0.001) {
+                                bestDE = de;
+                                bestLab = lab;
+                                bestW = cand;
+                                improved = true;
+                            }
+                        }
+                    }
+                }
+            }
+
+            return { weights: bestW, lab: bestLab, de: bestDE };
+        }
+
+        /* =========================================================================
+           4. INTERFAZ Y RENDERIZADO
+           ========================================================================= */
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            t.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+        }
+
+        function getTargetLab() {
+            return [
+                Math.max(0, Math.min(100, parseFloat(document.getElementById('inputL').value) || 0)),
+                Math.max(-128, Math.min(128, parseFloat(document.getElementById('inputA').value) || 0)),
+                Math.max(-128, Math.min(128, parseFloat(document.getElementById('inputB').value) || 0))
+            ];
+        }
+
+        function getTotalWeight() {
+            return Math.max(1, parseFloat(document.getElementById('inputWeight').value) || 100);
+        }
+
+        function getDeltaEStatus(de) {
+            if (de <= 2) return { text: 'Excelente (≤ 2)', cls: 'px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800' };
+            if (de <= 4) return { text: 'Aceptable (≤ 4)', cls: 'px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-800' };
+            return { text: 'Fuera de gamut / Revisar (> 4)', cls: 'px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800' };
+        }
+
+        function updateSubstrateUI() {
+            substrateLab = [
+                Math.max(0, Math.min(100, parseFloat(document.getElementById('subL').value) || 95)),
+                Math.max(-128, Math.min(128, parseFloat(document.getElementById('subA').value) || 0)),
+                Math.max(-128, Math.min(128, parseFloat(document.getElementById('subB').value) || 0))
+            ];
+            document.getElementById('subSwatch').style.backgroundColor = labToRGBString(substrateLab);
+            calibrateModel();
+            recalculateAll();
+        }
+
+        function updateTargetPreview(syncPicker = true) {
+            const lab = getTargetLab();
+            const rgb = labToRGBString(lab);
+            document.getElementById('targetMiniSwatch').style.backgroundColor = rgb;
+            document.getElementById('compSwatchTarget').style.backgroundColor = rgb;
+            document.getElementById('compLblTarget').textContent = `L*${lab[0].toFixed(1)} a*${lab[1].toFixed(1)} b*${lab[2].toFixed(1)}`;
+            if (syncPicker) {
+                document.getElementById('colorPicker').value = labToHex(lab);
+            }
+        }
+
+        function setWeight(g) {
+            document.getElementById('inputWeight').value = g;
+            const act = 'flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold bg-slate-900 text-white border border-slate-900 transition';
+            const idl = 'flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100 transition';
+            document.getElementById('btnW100').className = g === 100 ? act : idl;
+            document.getElementById('btnW500').className = g === 500 ? act : idl;
+            renderRecipeTable();
+            updateMixerLabels();
+        }
+
+        function recalculateAll() {
+            const targetLab = getTargetLab();
+            updateTargetPreview(true);
+            const result = optimizeFormula(targetLab);
+            currentWeights = result.weights;
+            renderRecipeTable();
+            updateComparison(result.lab, result.de, 'SIMULADO');
+        }
+
+        function renderRecipeTable() {
+            const totalW = getTotalWeight();
+            document.getElementById('thWeight').textContent = totalW;
+            document.getElementById('totalGrams').textContent = `${totalW.toFixed(1)} g`;
+
+            const defs = [
+                { label: 'Cian', color: '#009FE3', pct: currentWeights[0] * 100 },
+                { label: 'Magenta', color: '#E6007E', pct: currentWeights[1] * 100 },
+                { label: 'Amarillo', color: '#FACC15', pct: currentWeights[2] * 100 },
+                { label: 'Negro', color: '#1D1D1B', pct: currentWeights[3] * 100 },
+                { label: 'Barniz alargador', color: '#94A3B8', pct: currentWeights[4] * 100 }
+            ];
+
+            document.getElementById('recipeTableBody').innerHTML = defs.map(d => {
+                const g = (d.pct / 100) * totalW;
+                return `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="py-3 px-2 flex items-center gap-2.5 font-medium text-slate-800">
+                            <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background-color:${d.color}"></span>
+                            ${d.label}
+                        </td>
+                        <td class="py-3 px-2">
+                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full rounded-full transition-all duration-300" style="width:${d.pct.toFixed(1)}%; background-color:${d.color}"></div>
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 text-right font-mono text-slate-700">${d.pct.toFixed(1)}%</td>
+                        <td class="py-3 px-2 text-right font-mono font-semibold text-slate-900">${g.toFixed(1)} g</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateComparison(simLab, de, modeTitle) {
+            document.getElementById('compSimTitle').textContent = modeTitle;
+            document.getElementById('compSwatchSim').style.backgroundColor = labToRGBString(simLab);
+            document.getElementById('compLblSim').textContent = `L*${simLab[0].toFixed(1)} a*${simLab[1].toFixed(1)} b*${simLab[2].toFixed(1)}`;
+            document.getElementById('deltaEValue').textContent = de.toFixed(2);
+            const st = getDeltaEStatus(de);
+            const badge = document.getElementById('deltaEBadge');
+            badge.textContent = st.text;
+            badge.className = st.cls;
+        }
+
+        function getMixerWeights() {
+            const c = parseFloat(document.getElementById('simSliderC').value) || 0;
+            const m = parseFloat(document.getElementById('simSliderM').value) || 0;
+            const y = parseFloat(document.getElementById('simSliderY').value) || 0;
+            const k = parseFloat(document.getElementById('simSliderK').value) || 0;
+            const v = parseFloat(document.getElementById('simSliderV').value) || 0;
+            const sum = c + m + y + k + v || 1;
+            return [c / sum, m / sum, y / sum, k / sum, v / sum];
+        }
+
+        function updateMixerLabels() {
+            const w = getMixerWeights();
+            const totalW = getTotalWeight();
+            document.getElementById('simWeightLbl').textContent = totalW;
+            ['C', 'M', 'Y', 'K', 'V'].forEach((k, i) => {
+                document.getElementById(`simPct${k}`).textContent = `${(w[i] * 100).toFixed(1)}%`;
+                document.getElementById(`simGr${k}`).textContent = `${(w[i] * totalW).toFixed(1)} g`;
+            });
+            return w;
+        }
+
+        function handleMixerInput() {
+            const w = updateMixerLabels();
+            const targetLab = getTargetLab();
+            const simLab = mixLabFromWeights(w[0], w[1], w[2], w[3]);
+            const de = deltaE2000(targetLab, simLab);
+            updateComparison(simLab, de, 'MEZCLA MANUAL');
+        }
+
+        function loadRecipeIntoMixer() {
+            document.getElementById('simSliderC').value = (currentWeights[0] * 100).toFixed(1);
+            document.getElementById('simSliderM').value = (currentWeights[1] * 100).toFixed(1);
+            document.getElementById('simSliderY').value = (currentWeights[2] * 100).toFixed(1);
+            document.getElementById('simSliderK').value = (currentWeights[3] * 100).toFixed(1);
+            document.getElementById('simSliderV').value = (currentWeights[4] * 100).toFixed(1);
+            handleMixerInput();
+            showToast('Fórmula cargada en el mezclador manual');
+        }
+
+        function copyRecipe() {
+            const totalW = getTotalWeight();
+            const t = getTargetLab();
+            const de = document.getElementById('deltaEValue').textContent;
+            const text = [
+                `RECETA FORMULADOR FLEXO TINTES (${totalW} g)`,
+                `Objetivo: L*${t[0].toFixed(1)} a*${t[1].toFixed(1)} b*${t[2].toFixed(1)} | ΔE2000: ${de}`,
+                `- Cian: ${(currentWeights[0] * 100).toFixed(1)}% (${(currentWeights[0] * totalW).toFixed(1)} g)`,
+                `- Magenta: ${(currentWeights[1] * 100).toFixed(1)}% (${(currentWeights[1] * totalW).toFixed(1)} g)`,
+                `- Amarillo: ${(currentWeights[2] * 100).toFixed(1)}% (${(currentWeights[2] * totalW).toFixed(1)} g)`,
+                `- Negro: ${(currentWeights[3] * 100).toFixed(1)}% (${(currentWeights[3] * totalW).toFixed(1)} g)`,
+                `- Barniz alargador: ${(currentWeights[4] * 100).toFixed(1)}% (${(currentWeights[4] * totalW).toFixed(1)} g)`
+            ].join('\n');
+
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Receta copiada al portapapeles');
+        }
+
+        /* =========================================================================
+           5. SELECTOR DE COLOR POR FOTO / CÁMARA (Canvas con promedio 9x9 px)
+           ========================================================================= */
+        function handlePhotoFile(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const img = new Image();
+                img.onload = () => {
+                    loadedPhotoImg = img;
+                    const canvas = document.getElementById('photoCanvas');
+                    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                    const maxW = 800;
+                    const scale = img.width > maxW ? maxW / img.width : 1;
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                    document.getElementById('photoCanvasWrap').classList.remove('hidden');
+                    document.getElementById('btnClearPhoto').classList.remove('hidden');
+                    document.getElementById('pickedInfo').textContent = 'Toca un punto de la foto para medir (promedio 9×9 px)';
+                    showToast('Foto cargada. Toca el color que quieras medir');
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function samplePhotoAt(clientX, clientY) {
+            if (!loadedPhotoImg) return;
+            const canvas = document.getElementById('photoCanvas');
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const x = Math.round((clientX - rect.left) * scaleX);
+            const y = Math.round((clientY - rect.top) * scaleY);
+
+            ctx.drawImage(loadedPhotoImg, 0, 0, canvas.width, canvas.height);
+
+            const half = 4;
+            const x0 = Math.max(0, x - half);
+            const y0 = Math.max(0, y - half);
+            const w = Math.min(canvas.width - x0, half * 2 + 1);
+            const h = Math.min(canvas.height - y0, half * 2 + 1);
+            const data = ctx.getImageData(x0, y0, w, h).data;
+
+            let sumR = 0, sumG = 0, sumB = 0, count = 0;
+            for (let i = 0; i < data.length; i += 4) {
+                sumR += data[i];
+                sumG += data[i + 1];
+                sumB += data[i + 2];
+                count++;
+            }
+            const avgR = Math.round(sumR / count);
+            const avgG = Math.round(sumG / count);
+            const avgB = Math.round(sumB / count);
+            const lab = rgbToLab(avgR, avgG, avgB);
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(x, y, 11, 0, Math.PI * 2);
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = '#0f172a';
+            ctx.stroke();
+            ctx.restore();
+
+            document.getElementById('pickedSwatch').style.backgroundColor = `rgb(${avgR}, ${avgG}, ${avgB})`;
+            document.getElementById('pickedInfo').textContent = `RGB(${avgR}, ${avgG}, ${avgB}) → L*${lab[0].toFixed(1)} a*${lab[1].toFixed(1)} b*${lab[2].toFixed(1)}`;
+            document.getElementById('inputL').value = lab[0].toFixed(1);
+            document.getElementById('inputA').value = lab[1].toFixed(1);
+            document.getElementById('inputB').value = lab[2].toFixed(1);
+            recalculateAll();
+            showToast('Color capturado desde la foto');
+        }
+
+        function clearPhoto() {
+            loadedPhotoImg = null;
+            document.getElementById('photoCanvasWrap').classList.add('hidden');
+            document.getElementById('btnClearPhoto').classList.add('hidden');
+            document.getElementById('photoUploadInput').value = '';
+            document.getElementById('photoCameraInput').value = '';
+            document.getElementById('pickedSwatch').style.backgroundColor = '#e2e8f0';
+            document.getElementById('pickedInfo').textContent = 'Toca un punto de la foto para medir (promedio 9×9 px)';
+        }
+
+        /* =========================================================================
+           6. TABLA DE MUESTRAS EDITABLES Y PARSER CGATS.17
+           ========================================================================= */
+        function renderSamplesTable() {
+            const tbody = document.getElementById('samplesTableBody');
+            if (!tbody) return;
+
+            tbody.innerHTML = samples.map((s, idx) => {
+                const r = s.recipe || { C: 0, M: 0, Y: 0, K: 0, V: 0 };
+                return `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-2 px-2">
+                        <input type="text" data-idx="${idx}" data-field="name" value="${String(s.name).replace(/"/g, '&quot;')}"
+                            class="sample-input w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    </td>
+                    <td class="py-2 px-2">
+                        <span class="inline-block w-8 h-8 rounded-lg border border-slate-300 shadow-inner swatch-box" data-swatch-idx="${idx}" style="background-color:${labToRGBString(s.lab)}"></span>
+                    </td>
+                    <td class="py-2 px-1.5">
+                        <input type="number" step="0.01" data-idx="${idx}" data-field="L" value="${s.lab[0].toFixed(2)}"
+                            class="sample-input w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    </td>
+                    <td class="py-2 px-1.5">
+                        <input type="number" step="0.01" data-idx="${idx}" data-field="a" value="${s.lab[1].toFixed(2)}"
+                            class="sample-input w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    </td>
+                    <td class="py-2 px-1.5">
+                        <input type="number" step="0.01" data-idx="${idx}" data-field="b" value="${s.lab[2].toFixed(2)}"
+                            class="sample-input w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    </td>
+                    <td class="py-2 px-1.5">
+                        <input type="number" step="1" min="0" max="100" data-idx="${idx}" data-field="rC" value="${r.C}"
+                            class="sample-input w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    </td>
+                    <td class="py-2 px-1.5">
+                        <input type="number" step="1" min="0" max="100" data-idx="${idx}" data-field="rM" value="${r.M}"
+                            class="sample-input w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right focus:outline-none focus:ring-2 focus:ring-pink-500">
+                    </td>
+                    <td class="py-2 px-1.5">
+                        <input type="number" step="1" min="0" max="100" data-idx="${idx}" data-field="rY" value="${r.Y}"
+                            class="sample-input w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                    </td>
+                    <td class="py-2 px-1.5">
+                        <input type="number" step="1" min="0" max="100" data-idx="${idx}" data-field="rK" value="${r.K}"
+                            class="sample-input w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right focus:outline-none focus:ring-2 focus:ring-slate-500">
+                    </td>
+                    <td class="py-2 px-1.5">
+                        <input type="number" step="1" min="0" max="100" data-idx="${idx}" data-field="rV" value="${r.V}"
+                            class="sample-input w-full px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-right focus:outline-none focus:ring-2 focus:ring-slate-400">
+                    </td>
+                    <td class="py-2 px-2 text-center">
+                        <button type="button" data-del-idx="${idx}" title="Eliminar muestra"
+                            class="del-sample-btn p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
+                        </button>
+                    </td>
+                </tr>`;
+            }).join('');
+
+            tbody.querySelectorAll('.sample-input').forEach(el => {
+                el.addEventListener('change', e => {
+                    const idx = parseInt(e.target.dataset.idx, 10);
+                    const field = e.target.dataset.field;
+                    if (!samples[idx]) return;
+                    if (!samples[idx].recipe) samples[idx].recipe = { C: 0, M: 0, Y: 0, K: 0, V: 0 };
+
+                    if (field === 'name') samples[idx].name = e.target.value;
+                    else if (field === 'L') samples[idx].lab[0] = parseFloat(e.target.value) || 0;
+                    else if (field === 'a') samples[idx].lab[1] = parseFloat(e.target.value) || 0;
+                    else if (field === 'b') samples[idx].lab[2] = parseFloat(e.target.value) || 0;
+                    else if (field === 'rC') samples[idx].recipe.C = Math.max(0, Math.min(100, parseFloat(e.target.value) || 0));
+                    else if (field === 'rM') samples[idx].recipe.M = Math.max(0, Math.min(100, parseFloat(e.target.value) || 0));
+                    else if (field === 'rY') samples[idx].recipe.Y = Math.max(0, Math.min(100, parseFloat(e.target.value) || 0));
+                    else if (field === 'rK') samples[idx].recipe.K = Math.max(0, Math.min(100, parseFloat(e.target.value) || 0));
+                    else if (field === 'rV') samples[idx].recipe.V = Math.max(0, Math.min(100, parseFloat(e.target.value) || 0));
+
+                    const swatch = tbody.querySelector(`[data-swatch-idx="${idx}"]`);
+                    if (swatch) swatch.style.backgroundColor = labToRGBString(samples[idx].lab);
+                    calibrateModel();
+                    recalculateAll();
+                });
+            });
+
+            tbody.querySelectorAll('.del-sample-btn').forEach(btn => {
+                btn.addEventListener('click', e => {
+                    const idx = parseInt(e.currentTarget.dataset.delIdx, 10);
+                    samples.splice(idx, 1);
+                    renderSamplesTable();
+                    calibrateModel();
+                    recalculateAll();
+                    showToast('Muestra eliminada');
+                });
+            });
+        }
+
+        function parseCGATS() {
+            const raw = document.getElementById('cgatsInput').value.trim();
+            if (!raw) {
+                showToast('Pega o sube un archivo .txt primero');
+                return;
+            }
+            try {
+                const fmtMatch = raw.match(/BEGIN_DATA_FORMAT([\s\S]*?)END_DATA_FORMAT/i);
+                const dataMatch = raw.match(/BEGIN_DATA([\s\S]*?)END_DATA/i);
+                if (!fmtMatch || !dataMatch) throw new Error('Bloques CGATS no encontrados');
+
+                const cols = fmtMatch[1].trim().split(/\s+/);
+                const idxName = cols.indexOf('SAMPLE_NAME');
+                const idxL = cols.indexOf('LAB_L');
+                const idxA = cols.indexOf('LAB_A');
+                const idxB = cols.indexOf('LAB_B');
+                const specStart = cols.indexOf('SPECTRAL_NM380');
+
+                const lines = dataMatch[1].trim().split(/\r?\n/).filter(l => l.trim().length > 0);
+                const parsed = lines.map((line, i) => {
+                    const p = line.trim().split(/\s+/).map(v => v.replace(',', '.'));
+                    const name = idxName >= 0 ? (p[idxName] || `M${i + 1}`) : `M${i + 1}`;
+                    const spectral = specStart >= 0 ? p.slice(specStart, specStart + 36).map(Number) : null;
+                    let lab = [50, 0, 0];
+                    if (idxL >= 0 && idxA >= 0 && idxB >= 0) {
+                        lab = [parseFloat(p[idxL]) || 0, parseFloat(p[idxA]) || 0, parseFloat(p[idxB]) || 0];
+                    } else if (spectral && spectral.length === 36) {
+                        lab = xyzToLab(spectralToXYZ(spectral));
+                    }
+
+                    let recipe = { C: 0, M: 0, Y: 0, K: 0, V: 0 };
+                    if (/^A1$/i.test(name)) recipe = { C: 100, M: 0, Y: 0, K: 0, V: 0 };
+                    else if (/^A2$/i.test(name)) recipe = { C: 0, M: 0, Y: 0, K: 100, V: 0 };
+                    else if (/^B1$/i.test(name)) recipe = { C: 0, M: 100, Y: 0, K: 0, V: 0 };
+                    else if (/^B2$/i.test(name)) recipe = { C: 0, M: 50, Y: 0, K: 0, V: 50 };
+                    else if (/^C1$/i.test(name)) recipe = { C: 0, M: 0, Y: 100, K: 0, V: 0 };
+                    else if (/^C2$/i.test(name)) recipe = { C: 50, M: 0, Y: 0, K: 0, V: 50 };
+
+                    return { id: name, name, recipe, lab, spectral };
+                });
+
+                if (parsed.length === 0) throw new Error('Sin filas válidas');
+                samples = parsed;
+                renderSamplesTable();
+                calibrateModel();
+                recalculateAll();
+                showToast(`Cargadas ${parsed.length} muestras del TXT`);
+            } catch (err) {
+                showToast('Error al leer TXT: ' + err.message);
+            }
+        }
+
+        /* =========================================================================
+           7. INICIALIZACIÓN Y EVENTOS
+           ========================================================================= */
+        function initApp() {
+            try {
+                samples = DEFAULT_SAMPLES.map(s => ({
+                    id: s.id,
+                    name: s.name,
+                    recipe: { ...s.recipe },
+                    lab: [...s.lab],
+                    spectral: [...s.spectral]
+                }));
+
+                // 1. Sustrato
+                ['subL', 'subA', 'subB'].forEach(id => {
+                    document.getElementById(id).addEventListener('input', updateSubstrateUI);
+                });
+
+                // 2. Importar TXT
+                document.getElementById('fileInput').addEventListener('change', e => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = ev => {
+                        document.getElementById('cgatsInput').value = ev.target.result;
+                        parseCGATS();
+                    };
+                    reader.readAsText(file);
+                });
+                document.getElementById('btnLoadTXT').addEventListener('click', parseCGATS);
+
+                // 3. Añadir muestra manual
+                document.getElementById('btnAddSample').addEventListener('click', () => {
+                    samples.push({
+                        id: `M${sampleCounter}`,
+                        name: `Nueva muestra ${sampleCounter++}`,
+                        recipe: { C: 0, M: 0, Y: 0, K: 0, V: 0 },
+                        lab: [50.0, 0.0, 0.0],
+                        spectral: null
+                    });
+                    renderSamplesTable();
+                    showToast('Nueva muestra añadida');
+                });
+
+                // 4. Objetivo (Lab <-> Color picker) + Foto / Cámara
+                ['inputL', 'inputA', 'inputB'].forEach(id => {
+                    document.getElementById(id).addEventListener('input', () => recalculateAll());
+                });
+                document.getElementById('colorPicker').addEventListener('input', e => {
+                    const lab = hexToLab(e.target.value);
+                    document.getElementById('inputL').value = lab[0].toFixed(1);
+                    document.getElementById('inputA').value = lab[1].toFixed(1);
+                    document.getElementById('inputB').value = lab[2].toFixed(1);
+                    updateTargetPreview(false);
+                    const result = optimizeFormula(lab);
+                    currentWeights = result.weights;
+                    renderRecipeTable();
+                    updateComparison(result.lab, result.de, 'SIMULADO');
+                });
+                document.getElementById('chkExcludeK').addEventListener('change', recalculateAll);
+
+                document.getElementById('photoUploadInput').addEventListener('change', e => {
+                    handlePhotoFile(e.target.files[0]);
+                });
+                document.getElementById('photoCameraInput').addEventListener('change', e => {
+                    handlePhotoFile(e.target.files[0]);
+                });
+                document.getElementById('btnClearPhoto').addEventListener('click', clearPhoto);
+                document.getElementById('photoCanvas').addEventListener('click', e => {
+                    samplePhotoAt(e.clientX, e.clientY);
+                });
+
+                // 5. Cantidad de tinta
+                document.getElementById('btnW100').addEventListener('click', () => setWeight(100));
+                document.getElementById('btnW500').addEventListener('click', () => setWeight(500));
+                document.getElementById('inputWeight').addEventListener('input', () => {
+                    const v = parseFloat(document.getElementById('inputWeight').value);
+                    const idl = 'flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100 transition';
+                    if (v !== 100 && v !== 500) {
+                        document.getElementById('btnW100').className = idl;
+                        document.getElementById('btnW500').className = idl;
+                    }
+                    renderRecipeTable();
+                    updateMixerLabels();
+                });
+
+                // 6. Fórmula calculada
+                document.getElementById('btnCopyRecipe').addEventListener('click', copyRecipe);
+                document.getElementById('btnLoadInMixer').addEventListener('click', loadRecipeIntoMixer);
+
+                // 7. Mezclador manual
+                ['simSliderC', 'simSliderM', 'simSliderY', 'simSliderK', 'simSliderV'].forEach(id => {
+                    document.getElementById(id).addEventListener('input', handleMixerInput);
+                });
+
+                // Arranque inicial
+                document.getElementById('subSwatch').style.backgroundColor = labToRGBString(substrateLab);
+                renderSamplesTable();
+                calibrateModel();
+                recalculateAll();
+                updateMixerLabels();
+            } catch (err) {
+                console.error('Error de inicialización:', err);
+                showToast('Error al inicializar la app: ' + err.message);
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
